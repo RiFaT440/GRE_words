@@ -326,8 +326,16 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 .group-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
+}
+
+@media (max-width: 900px) {
+  .group-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .grid-card {
@@ -563,6 +571,23 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
 }
 
+.back-word {
+  position: absolute;
+  top: 14px;
+  right: 26px;
+  max-width: 55%;
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 3vw, 1.4rem);
+  font-weight: 700;
+  color: var(--cp-yellow);
+  text-align: right;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  word-break: break-word;
+  text-shadow: 0 0 10px var(--cp-yellow-glow);
+  pointer-events: none;
+}
+
 .pron {
   font-family: var(--font-mono);
   font-size: clamp(0.95rem, 2.5vw, 1.15rem);
@@ -754,6 +779,18 @@ select {
   font-weight: bold;
 }
 
+.cp-footer {
+  margin-top: 40px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--cp-yellow);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  color: var(--cp-muted);
+  text-align: center;
+  text-transform: uppercase;
+}
+
 /* Media Queries for Navigation & Mobile Layout */
 @media (max-width: 768px) {
   .mobile-toggle { display: block; }
@@ -783,28 +820,6 @@ select {
 @media (max-width: 480px) {
   .kbd-hints { display: none; }
 }
-
-/* ---- Polish pass: contrast, focus, touch, motion ---- */
-:root { --cp-red-fill: #d1002f; }
-.cyber-btn.red, .chip.n { background: var(--cp-red-fill); }
-.opt.bad { background: var(--cp-red-fill) !important; border-color: var(--cp-red-fill) !important; }
-.cp-logo span { text-shadow: none; }
-.chip { font-size: 0.8rem; }
-.cp-nav-btn, .cp-buy-btn { min-height: 44px; }
-.stat-bar .cyber-btn { font-size: 0.85rem !important; min-height: 44px; padding: 6px 14px !important; }
-::selection { background: var(--cp-yellow); color: var(--cp-black); }
-h1, h2, .qw { text-wrap: balance; }
-
-/* Focus ring drawn inside the box so the angled clip-path cannot cut it */
-button:focus-visible, select:focus-visible, .scene:focus-visible, .opt:focus-visible {
-  outline: 2px solid #000 !important;
-  outline-offset: -5px !important;
-  box-shadow: inset 0 0 0 4px #fff !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-}
 </style>
 </head>
 <body>
@@ -812,7 +827,7 @@ button:focus-visible, select:focus-visible, .scene:focus-visible, .opt:focus-vis
 <!-- Top Navigation Bar -->
 <header class="cp-navbar">
   <div class="cp-logo-group">
-    <div class="cp-logo">CYBERPUNK <span>GRE MATRIX SYSTEM 2077</span></div>
+    <div class="cp-logo">GRE</div>
   </div>
   <button class="mobile-toggle" id="menuToggle" aria-label="Toggle navigation menu">MENU &#9776;</button>
   <nav class="cp-nav-links" id="navLinks">
@@ -824,6 +839,8 @@ button:focus-visible, select:focus-visible, .scene:focus-visible, .opt:focus-vis
 </header>
 
 <main id="app"></main>
+
+<footer class="cp-footer">Prepared by Rifat &middot; Revision data stays in this browser &middot; No accounts, no tracking</footer>
 
 <script>
 (function(){
@@ -2080,7 +2097,7 @@ function cards(){
   h+='<div class="scene" id="scene" tabindex="0" role="button" aria-label="Flip card" data-a="flip">'
    +'<div class="card'+(fl?' fl':'')+'" id="card">'
    +'<div class="face front"><div class="term">'+w.t+'</div><div class="hint">CLICK / TAP TO DECRYPT</div></div>'
-   +'<div class="face back-f"><div class="pron">/'+w.p+'/</div>'+chip(w.c)+'<div class="bnm bn">'+w.b+'</div><div class="row syn"><small>Synonyms</small>'+w.s+'</div><div class="row ant"><small>Antonyms</small>'+w.a+'</div>'+(w.e?'<div class="row ex"><small>Context</small><i>"'+w.e+'"</i></div>':'')+'</div>'
+   +'<div class="face back-f"><div class="back-word">'+w.t+'</div><div class="pron">/'+w.p+'/</div>'+chip(w.c)+'<div class="bnm bn">'+w.b+'</div><div class="row syn"><small>Synonyms</small>'+w.s+'</div><div class="row ant"><small>Antonyms</small>'+w.a+'</div>'+(w.e?'<div class="row ex"><small>Context</small><i>"'+w.e+'"</i></div>':'')+'</div>'
    +'</div></div>'
    +'<div class="act"><button class="cyber-btn red" data-a="again">STILL LEARNING [&larr;]</button><button class="cyber-btn" data-a="know">I KNOW IT [&rarr;]</button></div>'
    +'<div class="kbd-hints"><span><span class="kbd">SPACE</span> Flip Card</span><span><span class="kbd">&larr;</span> Learning</span><span><span class="kbd">&rarr;</span> Known</span><span><span class="kbd">SWIPE</span> Mobile Nav</span></div>';
@@ -2249,5 +2266,5 @@ document.addEventListener("keydown",function(e){
 load();render();
 })();
 </script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60bb8eecbb89de5',t:'MTc5NTcyNTc3NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60bb8eecbb89de5',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

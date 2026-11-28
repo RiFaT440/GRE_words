@@ -303,6 +303,34 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
 }
 
+.listen-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  font-size: 0.75rem;
+  padding: 6px 12px;
+  min-height: 34px;
+}
+
+.listen-mini {
+  background: none;
+  border: 1px solid var(--cp-cyan);
+  color: var(--cp-cyan);
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 3px 8px;
+  border-radius: 3px;
+  vertical-align: middle;
+  transition: all 0.15s ease;
+}
+
+.listen-mini:hover {
+  background: rgba(0, 240, 255, 0.15);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+}
+
 /* Grid Card Layout (Previous Style Restored) */
 .grid-container {
   padding: 0;
@@ -2125,11 +2153,11 @@ function cards(){
   var w=queue[0];
   h+='<div class="scene" id="scene" tabindex="0" role="button" aria-label="Flip card" data-a="flip">'
    +'<div class="card'+(fl?' fl':'')+'" id="card">'
-   +'<div class="face front"><div class="term">'+w.t+'</div><div class="hint">CLICK / TAP TO DECRYPT</div></div>'
-   +'<div class="face back-f"><div class="back-word">'+w.t+'</div><div class="pron">/'+w.p+'/</div>'+chip(w.c)+'<div class="bnm bn">'+w.b+'</div><div class="row syn"><small>Synonyms</small>'+w.s+'</div><div class="row ant"><small>Antonyms</small>'+w.a+'</div>'+(w.e?'<div class="row ex"><small>Context</small><i>"'+w.e+'"</i></div>':'')+'</div>'
+   +'<div class="face front"><button class="cyber-btn cyan listen-btn" data-a="speak">&#128266; LISTEN</button><div class="term">'+w.t+'</div><div class="hint">CLICK / TAP TO DECRYPT</div></div>'
+   +'<div class="face back-f"><div class="back-word">'+w.t+'</div><div class="pron">/'+w.p+'/ <button class="listen-mini" data-a="speak" title="Listen (S)">&#128266;</button></div>'+chip(w.c)+'<div class="bnm bn">'+w.b+'</div><div class="row syn"><small>Synonyms</small>'+w.s+'</div><div class="row ant"><small>Antonyms</small>'+w.a+'</div>'+(w.e?'<div class="row ex"><small>Context</small><i>"'+w.e+'"</i></div>':'')+'</div>'
    +'</div></div>'
    +'<div class="act"><button class="cyber-btn red" data-a="again">STILL LEARNING [&larr;]</button><button class="cyber-btn" data-a="know">I KNOW IT [&rarr;]</button></div>'
-   +'<div class="kbd-hints"><span><span class="kbd">SPACE</span> Flip Card</span><span><span class="kbd">&larr;</span> Learning</span><span><span class="kbd">&rarr;</span> Known</span><span><span class="kbd">SWIPE</span> Mobile Nav</span></div>';
+   +'<div class="kbd-hints"><span><span class="kbd">SPACE</span> Flip Card</span><span><span class="kbd">&larr;</span> Learning</span><span><span class="kbd">&rarr;</span> Known</span><span><span class="kbd">S</span> Listen</span><span><span class="kbd">SWIPE</span> Mobile Nav</span></div>';
   b.innerHTML=h;
 }
 
@@ -2159,7 +2187,7 @@ function test(){
   var q=T.qs[T.i],f=q.f;
   var ratio=Math.round(T.i/T.qs.length*100);
   var h='<div class="stat-bar"><span>QUERY NODE '+(T.i+1)+' / '+T.qs.length+'</span><span>SCORE: '+T.sc+'</span></div><div class="bar-container"><i style="width:'+ratio+'%"></i></div>'
-       +(f==="e"?'<p class="q">PROVIDE FITTING CONTEXTUAL NODE:</p><p class="qw" style="font-size:clamp(1.2rem, 4vw, 1.6rem);line-height:1.2">"'+blank(q.w)+'"</p>':'<p class="q">IDENTIFY TARGET '+LBL[f].toUpperCase()+':</p><p class="qw">'+q.w.t+'</p>');
+       +(f==="e"?'<p class="q">PROVIDE FITTING CONTEXTUAL NODE:</p><p class="qw" style="font-size:clamp(1.2rem, 4vw, 1.6rem);line-height:1.2">"'+blank(q.w)+'"</p>':'<p class="q">IDENTIFY TARGET '+LBL[f].toUpperCase()+':</p><p class="qw">'+q.w.t+' <button class="listen-mini" data-a="speakq" title="Listen">&#128266;</button></p>');
   
   q.o.forEach(function(o,i){
     var c="";if(T.pick!=null){if(i===q.ans)c=" good";else if(i===T.pick)c=" bad"}
@@ -2182,6 +2210,13 @@ function startTest(){
 }
 
 function mark(w,add){var g=w.g;S.known[g]=S.known[g]||{};if(add)S.known[g][w.t]=true;save()}
+
+function speak(w){
+  if(!('speechSynthesis' in window)||!w)return;
+  var u=new SpeechSynthesisUtterance(w.t);
+  u.lang='en-US';u.rate=0.9;
+  try{window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch(e){}
+}
 
 /* Mobile Menu Handler */
 document.getElementById('menuToggle').addEventListener('click', function(e){
@@ -2254,6 +2289,8 @@ document.addEventListener("click",function(e){
     if(c)c.classList.toggle("fl",fl);
     return;
   }
+  if(a==="speak"){speak(queue[0]);el.blur();return}
+  if(a==="speakq"&&T){speak(T.qs[T.i].w);el.blur();return}
   if(a==="know"){mark(queue[0],true);queue.shift();fl=false;cards();bindTouchEvents();return}
   if(a==="again"){var w=queue.shift();queue.splice(Math.min(3,queue.length),0,w);fl=false;cards();bindTouchEvents();return}
   if(a==="shuffle"){queue=shuf(queue);fl=false;cards();bindTouchEvents();return}
@@ -2290,10 +2327,14 @@ document.addEventListener("keydown",function(e){
     cards();
     bindTouchEvents();
   }
+  else if(e.key==="s"||e.key==="S"){
+    e.preventDefault();
+    speak(queue[0]);
+  }
 });
 
 load();render();
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a617a5b0f874c86b',t:'MTc5NTg1MDgxNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a617a5b0f874c86b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a618df2f1dce9de5',t:'MTc5NTg2MzY1Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a618df2f1dce9de5',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
